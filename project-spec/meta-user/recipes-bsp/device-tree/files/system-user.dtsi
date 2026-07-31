@@ -1,3 +1,56 @@
 /include/ "system-conf.dtsi"
 / {
 };
+
+&qspi {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+	is-dual = <0>;
+	num-cs = <1>;
+
+	flash0: flash@0 {
+		compatible = "winbond,w25q256", "jedec,spi-nor";
+		reg = <0x0>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <4>;
+		spi-max-frequency = <50000000>;
+		spi-nor,4b-addr = <1>;
+		/* 分区由 petalinux config 的 Flash Settings 生成:
+		 * qspi-boot 8MB / qspi-bootenv 256KB / qspi-kernel 13.75MB
+		 * kernel 分区延伸超过 16MB，必须启用 spi-nor,4b-addr 四字节地址模式 */
+	};
+};
+
+&gem0 {
+	phy-handle = <&ethernet_phy>;
+	phy-mode = "rgmii-id";
+
+	/delete-node/ ethernet-phy@3;
+
+	ethernet_phy: ethernet-phy@3 {
+		reg = <3>;
+		/* PHY: Micrel/Microchip KSZ9031RNX (PHY ID 0x00221622) */
+		compatible = "ethernet-phy-id0022.1622",
+		             "ethernet-phy-ieee802.3-c22";
+		device_type = "ethernet-phy";
+
+		/* KSZ9031 RGMII skew (Xilinx 参考板验证值, 单位 ps)
+		 * txc/rxc-skew-ps 关键, 解决千兆链路间歇丢包/协商失败 */
+		txen-skew-ps = <0>;
+		txc-skew-ps = <960>;
+		rxdv-skew-ps = <0>;
+		rxc-skew-ps = <960>;
+
+		txd0-skew-ps = <0>;
+		txd1-skew-ps = <0>;
+		txd2-skew-ps = <0>;
+		txd3-skew-ps = <0>;
+		rxd0-skew-ps = <0>;
+		rxd1-skew-ps = <0>;
+		rxd2-skew-ps = <0>;
+		rxd3-skew-ps = <0>;
+	};
+};
