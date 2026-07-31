@@ -1,0 +1,42 @@
+# ============================================================
+# PetaLinux build artifacts (generated, never track)
+# ============================================================
+build/
+images/linux/
+pre-built/linux/
+components/plnx_workspace
+components/yocto
+
+# PetaLinux metadata: keep only the project metadata file
+.petalinux/*
+!.petalinux/metadata
+
+# ============================================================
+# Vivado / XSCT temporary and lock files
+# ============================================================
+**/.Xil/
+*.jou
+*.log
+*.bak
+**/.statistics
+
+# ============================================================
+# Editor / OS backup and swap files
+# ============================================================
+*~
+*.swp
+*.swo
+.DS_Store
+
+# ============================================================
+# PetaLinux config backups / generated logs
+# ============================================================
+*/*/config.old
+*/*/rootfs_config.old
+**/gen-machineconf.log*
+**/flash_parts.txt
+
+# ============================================================
+# Object files
+# ============================================================
+*.o
