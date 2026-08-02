@@ -39,7 +39,7 @@
 - PHY 芯片：**Micrel / Microchip KSZ9031RNX**，PHY ID `0x00221622`，MDIO 地址 **3**。
 - 固定 MAC：`00:0a:35:00:1e:53`。
 - RJ45 连接器带集成磁性（HY911130A）。
-- DHCP 模式。
+- **静态 IP**：`192.168.1.100/24`，网关 `192.168.1.1`（详见 §4.6）。
 
 ### 1.4 存储
 - **QSPI Flash**：**Winbond W25Q256**，**32 MiB**，单 CS、x4 数据线（Quad-SPI 读），参考频率 200 MHz。
@@ -227,7 +227,7 @@ dosfstools  mtd-utils  util-linux  ethtool  sudo
 - `e2fsprogs*` / `dosfstools`：fsck 修复 ext4(eMMC) 与 FAT(SD)
 - `mtd-utils`：`flashcp` / `flash_erase` 烧写 QSPI
 - `util-linux`：`lsblk`/`blkid`/`mount`
-- `ethtool`：链路状态探测（**被网络 pre-up 钩子依赖**）
+- `ethtool`：PHY 链路状态/速率诊断（如 `ethtool eth0 | grep "Link detected"`）
 - OpenSSH 默认已包含（启动日志见 `Starting OpenBSD Secure Shell server: sshd`）
 
 ### 4.6 网络配置 `project-spec/configs/init-ifupdown/interfaces`
@@ -236,12 +236,13 @@ auto lo
 iface lo inet loopback
 
 auto eth0
-iface eth0 inet dhcp
-    pre-up /sbin/ip link set $IFACE up
-    pre-up while ! ethtool $IFACE 2>/dev/null | grep -q "Link detected: yes"; do sleep 1; done; sleep 1
-    udhcpc_opts -t 10 -T 3
+iface eth0 inet static
+	address 192.168.1.100
+	netmask 255.255.255.0
+	gateway 192.168.1.1
 ```
-**解决的问题**：KSZ9031 千兆自协商需 3–5 秒，而 busybox udhcpc 默认重试窗口太短，导致启动时 DHCP discover 发到未 link-up 的网口全部丢失。`pre-up` 先拉起接口并轮询等 carrier，`udhcpc_opts` 加大重试。此文件由 PetaLinux 托管机制部署到 rootfs 的 `/etc/network/interfaces`。
+eth0 使用**静态 IP** `192.168.1.100`（掩码 `/24`，网关 `192.168.1.1`）。`CONFIG_SUBSYSTEM_ETHERNET_PS7_ETHERNET_0_USE_DHCP` 已关闭。KSZ9031 冷启动 link-up 问题由内核 micrel 驱动的软复位 workaround 解决（见 §4.3），静态 IP 无 DHCP 超时问题，故不再需要 carrier-wait 钩子。此文件由 PetaLinux 托管机制部署到 rootfs 的 `/etc/network/interfaces`。
+> 注意：静态地址不分配 DNS。如需域名解析，在板子上手动写入 `/etc/resolv.conf`（如 `nameserver 192.168.1.1`），或把该文件加入 rootfs recipe 固化。
 
 ---
 
@@ -351,12 +352,12 @@ flashcp -v /tmp/image.ub /dev/mtd2
 ```bash
 cat /proc/cmdline      # 应含 root=/dev/mmcblk1p1 ... net.ifnames=0
 cat /proc/mtd          # mtd0=0x800000 mtd1=0x40000 mtd2=0xdc0000
-ifconfig               # 接口名 eth0（非 enx...），自动 DHCP 获取 IP
+ifconfig               # 接口名 eth0（非 enx...），静态 IP 192.168.1.100
 dmesg | grep -iE "micrel|ksz|phy"   # 应见 Micrel KSZ9031（非 Generic PHY）
 dmesg | grep -iE "fat|ext4" | grep -iE "error|warn|not properly"   # 应无输出
 which e2fsck flashcp ethtool         # 工具齐全
 ```
-- SSH：`ssh petalinux@<板子IP>`（OpenSSH 默认已运行）。
+- SSH：`ssh petalinux@192.168.1.100`（OpenSSH 默认已运行）。
 - 网络：PC ↔ 板子双向 ping 通即健康。
 
 ---
