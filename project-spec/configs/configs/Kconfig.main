@@ -33,22 +33,22 @@ config SUBSYSTEM_ENDIAN_LITTLE
 
 if SUBSYSTEM_DISTRO_PETALINUX
 
-source /home/chang/pocket_ut/project-spec/configs/configs/Kconfig.linuxcompselection
+source /home/chang/pocketut/iso/project-spec/configs/configs/Kconfig.linuxcompselection
 
-source /home/chang/pocket_ut/project-spec/configs/configs/Kconfig.autoconfigsettings
+source /home/chang/pocketut/iso/project-spec/configs/configs/Kconfig.autoconfigsettings
 
 endif
 
-source /home/chang/pocket_ut/project-spec/configs/configs/Kconfig.syshw
+source /home/chang/pocketut/iso/project-spec/configs/configs/Kconfig.syshw
 
-source /home/chang/pocket_ut/project-spec/configs/configs/Kconfig.dtgsettings
+source /home/chang/pocketut/iso/project-spec/configs/configs/Kconfig.dtgsettings
 
-source /home/chang/pocket_ut/project-spec/configs/configs/Kconfig.bootcompconfigurations
+source /home/chang/pocketut/iso/project-spec/configs/configs/Kconfig.bootcompconfigurations
 
 if SUBSYSTEM_DISTRO_PETALINUX
 
-source /home/chang/pocket_ut/project-spec/configs/configs/Kconfig.imagepkgconfigurations
+source /home/chang/pocketut/iso/project-spec/configs/configs/Kconfig.imagepkgconfigurations
 
 endif
 
-source /home/chang/pocket_ut/project-spec/configs/configs/Kconfig.yoctobuildsettings
+source /home/chang/pocketut/iso/project-spec/configs/configs/Kconfig.yoctobuildsettings

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Boot"
+  short_description: "Compare, back up, and deploy pocket_ut boot files"
+  default_prompt: "Use $deploy-boot to deploy the current boot artifacts to the pocket_ut board."

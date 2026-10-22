@@ -1,0 +1,3 @@
+# /etc/modules: sysvinit 开机模块加载列表（/etc/init.d/modules 逐行 modprobe）。
+# modules-load.d 在非 systemd 下不生效，故同时落两处。
+uio_pdrv_genirq

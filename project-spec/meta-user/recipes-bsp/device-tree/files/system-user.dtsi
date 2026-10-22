@@ -1,5 +1,37 @@
 /include/ "system-conf.dtsi"
+
 / {
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		/* pocket_ut: AXI HP0 数据区，1GB DDR 的最高 128MB
+		 * （0x3800_0000-0x3FFF_FFFF，prj/docs/protocol.md）。
+		 * no-map：内核不建线性映射、不参与页面分配，操作系统仅管理
+		 * 0x0000_0000-0x37FF_FFFF 的 896MB；PL 经 HP0 写入
+		 * A Scan (0x3800_0000, 0x2000) 与 raw (0x3800_2000, 0x8000)，
+		 * 用户态经 /dev/uio0 的 map1 mmap 访问。 */
+		pocket_ut_hp0: buffer@38000000 {
+			reg = <0x38000000 0x08000000>;
+			no-map;
+		};
+	};
+};
+
+&amba {
+	/* pocket_ut: GP0 寄存器窗（map0）+ HP0 数据窗（map1），中断 IRQ_F2P[0]
+	 * （GIC SPI 61，prj/docs/protocol.md 仅使用 F2P 最低位）。
+	 * uio_pdrv_genirq 绑定后生成 /dev/uio0；内核 6.6 该驱动
+	 * of_match_table 默认为空，of_id 由 /etc/modprobe.d/pocket_ut-uio.conf
+	 * 注入，开机加载由 /etc/modules（modutils-initscripts）完成。 */
+	pocket_ut_regs@40000000 {
+		compatible = "generic-uio,ui-pdrv";
+		reg = <0x40000000 0x2000>,
+		      <0x38000000 0xa000>;
+		interrupt-parent = <&intc>;
+		interrupts = <0 29 4>;
+	};
 };
 
 &qspi {
