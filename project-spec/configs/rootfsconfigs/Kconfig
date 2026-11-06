@@ -8783,7 +8783,7 @@ config Init-manager-sysvinit
 endchoice
 endmenu
 
-source /home/chang/pocketut/iso/project-spec/configs/rootfsconfigs/Kconfig.user
+source /home/chang/pocket_ut/iso/project-spec/configs/rootfsconfigs/Kconfig.user
 
 menu "PetaLinux RootFS Settings"
 config ADD_EXTRA_USERS
