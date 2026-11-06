@@ -9,9 +9,10 @@
 		/* pocket_ut: AXI HP0 数据区，1GB DDR 的最高 128MB
 		 * （0x3800_0000-0x3FFF_FFFF，prj/docs/protocol.md）。
 		 * no-map：内核不建线性映射、不参与页面分配，操作系统仅管理
-		 * 0x0000_0000-0x37FF_FFFF 的 896MB；PL 经 HP0 写入
-		 * A Scan (0x3800_0000, 0x2000) 与 raw (0x3800_2000, 0x8000)，
-		 * 用户态经 /dev/uio0 的 map1 mmap 访问。 */
+		 * 0x0000_0000-0x37FF_FFFF 的 896MB；PL 经 HP0 由 FMC 单通道
+		 * 采集写入环形记录（基址/布局由 PS 经 FMC 寄存器配置，
+		 * docs/protocols/ps_pl_reg_intf.md §16），用户态经
+		 * /dev/uio0 的 map1 mmap 全量访问。 */
 		pocket_ut_hp0: buffer@38000000 {
 			reg = <0x38000000 0x08000000>;
 			no-map;
@@ -22,13 +23,16 @@
 &amba {
 	/* pocket_ut: GP0 寄存器窗（map0）+ HP0 数据窗（map1），中断 IRQ_F2P[0]
 	 * （GIC SPI 61，prj/docs/protocol.md 仅使用 F2P 最低位）。
+	 * map1 = pocket_ut_hp0 保留区全量 128MB（0x3800_0000/0x0800_0000，
+	 * 与上方 reserved-memory 严格一致）：FMC 环形布局由 PS 寄存器配置，
+	 * 未来 PL 扩展环形范围无需再改本 DT（ADR-0007 裁决 A）。
 	 * uio_pdrv_genirq 绑定后生成 /dev/uio0；内核 6.6 该驱动
 	 * of_match_table 默认为空，of_id 由 /etc/modprobe.d/pocket_ut-uio.conf
 	 * 注入，开机加载由 /etc/modules（modutils-initscripts）完成。 */
 	pocket_ut_regs@40000000 {
 		compatible = "generic-uio,ui-pdrv";
 		reg = <0x40000000 0x2000>,
-		      <0x38000000 0xa000>;
+		      <0x38000000 0x08000000>;
 		interrupt-parent = <&intc>;
 		interrupts = <0 29 4>;
 	};
